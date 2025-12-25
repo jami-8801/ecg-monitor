@@ -1,0 +1,877 @@
+<!-- monitor.html (MODIFICADO - ECG mejorado) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor de Electrocardiograma</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(0, 255, 65, 0.5); }
+            50% { text-shadow: 0 0 30px rgba(0, 255, 65, 0.8); }
+        }
+
+        h1 .icon {
+            width: 32px;
+            height: 32px;
+            color: #00ff41;
+            filter: drop-shadow(0 0 8px #00ff41);
+            animation: iconPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .btn-back {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-back:hover {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .panel {
+            background: linear-gradient(145deg, #1f2937 0%, #111827 100%);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: panelSlideIn 0.6s ease;
+        }
+
+        @keyframes panelSlideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 255, 65, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        h2 {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #00ff41, transparent);
+            border-radius: 2px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #374151 0%, #1f2937 100%);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 255, 65, 0.3);
+            border-color: #00ff41;
+        }
+
+        .stat-label {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ECG Mejorado */
+        .ecg-container {
+            background: #0a0a0a;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #00ff00;
+            position: relative;
+            overflow: hidden;
+            margin: 20px 0;
+            height: 400px;
+        }
+
+        #ecgCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: transparent;
+        }
+
+        .ecg-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .ecg-info {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: #00ff41;
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        .alert {
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border: 2px solid;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            animation: alertSlideIn 0.5s ease;
+            margin-top: 20px;
+        }
+
+        @keyframes alertSlideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .alert::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: alertShine 3s ease-in-out infinite;
+        }
+
+        @keyframes alertShine {
+            0% { left: -100%; }
+            50%, 100% { left: 100%; }
+        }
+
+        .alert-indicator {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .alert-estable .alert-indicator {
+            background: #10b981;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.8);
+            animation: pulse-green 2s infinite;
+        }
+
+        .alert-advertencia .alert-indicator {
+            background: #f59e0b;
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.8);
+            animation: pulse-orange 1s infinite;
+        }
+
+        .alert-critico .alert-indicator {
+            background: #ef4444;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 1);
+            animation: pulse-red 0.5s infinite;
+        }
+
+        .alert-estable {
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
+            border-color: #10b981;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .alert-advertencia {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
+            border-color: #f59e0b;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+            animation: alertPulse 2s ease-in-out infinite;
+        }
+
+        .alert-critico {
+            background: linear-gradient(145deg, rgba(239, 68, 68, 0.25), rgba(239, 68, 68, 0.1));
+            border-color: #ef4444;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.5);
+            animation: alertPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes alertPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .alert-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .alert-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .alert-estable .alert-title {
+            color: #10b981;
+            text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .alert-advertencia .alert-title {
+            color: #f59e0b;
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        .alert-critico .alert-title {
+            color: #ef4444;
+            text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+            animation: titleBlink 1s ease-in-out infinite;
+        }
+
+        @keyframes titleBlink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.7; }
+        }
+
+        .alert-message {
+            color: #e5e7eb;
+            font-size: 0.875rem;
+        }
+
+        /* Órganos animados */
+        .organs-monitor {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .organ-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .heart-monitor {
+            width: 80px;
+            height: 80px;
+            color: #ef4444;
+            filter: drop-shadow(0 0 15px rgba(239, 68, 68, 0.6));
+            transition: all 0.2s ease;
+        }
+
+        .heart-monitor.beating {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 25px rgba(239, 68, 68, 1));
+        }
+
+        .lung-monitor {
+            width: 80px;
+            height: 80px;
+            color: #3b82f6;
+            filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.6));
+            transition: all 0.3s ease;
+        }
+
+        .organ-label {
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+        }
+
+        @keyframes pulse-orange {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.8); }
+            50% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); }
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 1); }
+            50% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.5rem; }
+            .panel { padding: 16px; }
+            header { flex-direction: column; align-items: flex-start; }
+            .organs-monitor { gap: 30px; }
+            .ecg-container { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                Monitor de Electrocardiograma
+            </h1>
+            <button class="btn-back" id="btnBack">
+                <svg style="width: 20px; height: 20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Volver al Formulario
+            </button>
+        </header>
+
+        <div class="panel">
+            <h2>Signos Vitales del Paciente</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Presión Arterial</div>
+                    <div class="stat-value" id="statPresion">--/--</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pulso</div>
+                    <div class="stat-value" id="statPulso">-- bpm</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Temperatura</div>
+                    <div class="stat-value" id="statTemp">--°C</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">SpO₂</div>
+                    <div class="stat-value" id="statSpo2">--%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Frec. Respiratoria</div>
+                    <div class="stat-value" id="statResp">-- rpm</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Glucosa</div>
+                    <div class="stat-value" id="statGlucosa">-- mg/dL</div>
+                </div>
+            </div>
+
+            <!-- ECG Mejorado -->
+            <div class="ecg-container">
+                <canvas id="ecgCanvas"></canvas>
+                <div class="ecg-grid" id="ecgGrid"></div>
+                <div class="ecg-info" id="ecgInfo">BPM: 75 | Estado: Normal</div>
+            </div>
+
+            <!-- Órganos animados -->
+            <div class="organs-monitor">
+                <div class="organ-item">
+                    <svg class="heart-monitor" id="heartMonitor" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <span class="organ-label" id="heartLabel">75 bpm</span>
+                </div>
+                
+                <div class="organ-item">
+                    <svg class="lung-monitor" id="lungMonitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path>
+                        <path d="M12.5 11h-.5m0 4v.01"></path>
+                        <path d="M7 10a2 2 0 1 0 -4 0v4a2 2 0 1 0 4 0v-4z"></path>
+                        <path d="M17 10a2 2 0 1 1 4 0v4a2 2 0 1 1 -4 0v-4z"></path>
+                    </svg>
+                    <span class="organ-label" id="lungLabel">16 rpm</span>
+                </div>
+            </div>
+
+            <div class="alert alert-estable" id="alertBox">
+                <div class="alert-indicator"></div>
+                <div class="alert-content">
+                    <span class="alert-title" id="alertTitle">Estado: Cargando...</span>
+                    <span class="alert-message" id="alertMessage">Esperando datos del paciente</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('🔍 Verificando datos guardados...');
+        
+        // Cargar datos desde localStorage
+        let vitals = {
+            presion: '120/80',
+            pulso: 75,
+            temperatura: 36.5,
+            saturacion: 98,
+            frecuenciaResp: 16,
+            glucosa: 95
+        };
+
+        const savedData = localStorage.getItem('vitalsData');
+        if (savedData) {
+            try {
+                const loadedData = JSON.parse(savedData);
+                vitals = {
+                    presion: loadedData.presion || vitals.presion,
+                    pulso: parseInt(loadedData.pulso) || vitals.pulso,
+                    temperatura: parseFloat(loadedData.temperatura) || vitals.temperatura,
+                    saturacion: parseInt(loadedData.saturacion) || vitals.saturacion,
+                    frecuenciaResp: parseInt(loadedData.frecuenciaResp) || vitals.frecuenciaResp,
+                    glucosa: parseInt(loadedData.glucosa) || vitals.glucosa
+                };
+                console.log('✅ Datos cargados:', vitals);
+            } catch (e) {
+                console.error('❌ Error al cargar datos:', e);
+            }
+        } else {
+            console.log('⚠️ No hay datos guardados, usando valores por defecto');
+        }
+
+        const alertBox = document.getElementById('alertBox');
+        const alertTitle = document.getElementById('alertTitle');
+        const alertMessage = document.getElementById('alertMessage');
+        const btnBack = document.getElementById('btnBack');
+        const heartMonitor = document.getElementById('heartMonitor');
+        const lungMonitor = document.getElementById('lungMonitor');
+        const ecgInfo = document.getElementById('ecgInfo');
+
+        // Botón volver
+        btnBack.addEventListener('click', () => {
+            console.log('🔙 Volviendo al formulario');
+            window.location.href = 'formulario.html';
+        });
+
+        // Configuración del canvas ECG mejorado
+        const canvas = document.getElementById('ecgCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Ajustar para alta resolución
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = canvas.offsetWidth * dpr;
+        canvas.height = canvas.offsetHeight * dpr;
+        ctx.scale(dpr, dpr);
+        
+        let time = 0;
+        let points = [];
+        const maxPoints = canvas.offsetWidth;
+        
+        // Función mejorada para generar onda ECG realista
+        function generateRealisticECGPoint(t, bpm) {
+            const heartRate = bpm;
+            const cycleDuration = 60 / heartRate; // segundos por latido
+            const tNormalized = (t % cycleDuration) / cycleDuration;
+            
+            // Componentes de la onda ECG realista
+            let amplitude = 0;
+            
+            // Onda P (0-0.15 del ciclo)
+            if (tNormalized < 0.15) {
+                const phase = tNormalized / 0.15;
+                amplitude = 20 * Math.sin(phase * Math.PI) * Math.exp(-2 * phase);
+            }
+            // Segmento PR (0.15-0.25)
+            else if (tNormalized < 0.25) {
+                amplitude = 0;
+            }
+            // Complejo QRS (0.25-0.35)
+            else if (tNormalized < 0.35) {
+                const qrsPhase = (tNormalized - 0.25) / 0.1;
+                // Q
+                if (qrsPhase < 0.1) {
+                    amplitude = -15 * Math.sin(qrsPhase * 10 * Math.PI);
+                }
+                // R
+                else if (qrsPhase < 0.6) {
+                    amplitude = 120 * Math.sin(qrsPhase * 1.67 * Math.PI);
+                }
+                // S
+                else {
+                    amplitude = -25 * Math.sin((qrsPhase - 0.6) * 2.5 * Math.PI);
+                }
+            }
+            // Segmento ST (0.35-0.45)
+            else if (tNormalized < 0.45) {
+                amplitude = 0;
+            }
+            // Onda T (0.45-0.75)
+            else if (tNormalized < 0.75) {
+                const tPhase = (tNormalized - 0.45) / 0.3;
+                amplitude = 35 * Math.sin(tPhase * Math.PI) * Math.exp(-2 * tPhase);
+            }
+            // Segmento TP (0.75-1.0)
+            else {
+                amplitude = 0;
+            }
+            
+            // Agregar pequeña variabilidad aleatoria (ruido)
+            const noise = (Math.random() - 0.5) * 2;
+            
+            return amplitude + noise;
+        }
+
+        // Dibujar cuadrícula de fondo
+        function drawGrid() {
+            const width = canvas.width / dpr;
+            const height = canvas.height / dpr;
+            
+            ctx.strokeStyle = 'rgba(0, 255, 0, 0.15)';
+            ctx.lineWidth = 1;
+            
+            // Cuadrícula pequeña (5mm = 25px a 50px/cm)
+            for (let x = 0; x < width; x += 25) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            
+            for (let y = 0; y < height; y += 25) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            // Cuadrícula grande (1cm = 50px)
+            ctx.strokeStyle = 'rgba(0, 255, 0, 0.3)';
+            ctx.lineWidth = 1.5;
+            
+            for (let x = 0; x < width; x += 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            
+            for (let y = 0; y < height; y += 50) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            // Línea de base central
+            ctx.strokeStyle = 'rgba(0, 255, 0, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            ctx.moveTo(0, height / 2);
+            ctx.lineTo(width, height / 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // Dibujar onda ECG
+        function drawECG() {
+            const width = canvas.width / dpr;
+            const height = canvas.height / dpr;
+            const centerY = height / 2;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Dibujar cuadrícula
+            drawGrid();
+            
+            // Calcular nueva posición
+            const amplitude = generateRealisticECGPoint(time, vitals.pulso);
+            const yPos = centerY - amplitude;
+            
+            // Agregar nuevo punto
+            points.push({ x: width, y: yPos });
+            
+            // Mantener solo los puntos visibles
+            if (points.length > maxPoints) {
+                points.shift();
+            }
+            
+            // Mover puntos hacia la izquierda
+            const speed = 3 * (vitals.pulso / 75);
+            points.forEach(point => {
+                point.x -= speed;
+            });
+            
+            // Eliminar puntos fuera de pantalla
+            points = points.filter(point => point.x > -10);
+            
+            // Determinar color según estado
+            const status = getCurrentStatus();
+            let lineColor = '#00ff41'; // Verde para normal
+            let lineWidth = 2.5;
+            
+            if (status === 'critico') {
+                lineColor = '#ef4444'; // Rojo para crítico
+                lineWidth = 3;
+            } else if (status === 'advertencia') {
+                lineColor = '#f59e0b'; // Naranja para advertencia
+                lineWidth = 2.5;
+            }
+            
+            // Dibujar línea ECG
+            if (points.length > 1) {
+                ctx.strokeStyle = lineColor;
+                ctx.lineWidth = lineWidth;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                
+                ctx.beginPath();
+                ctx.moveTo(points[0].x, points[0].y);
+                
+                // Usar curvas suaves para mejor visualización
+                for (let i = 1; i < points.length; i++) {
+                    const prevPoint = points[i - 1];
+                    const currentPoint = points[i];
+                    
+                    // Control points para curva suave
+                    const cp1x = prevPoint.x + (currentPoint.x - prevPoint.x) / 3;
+                    const cp1y = prevPoint.y;
+                    const cp2x = prevPoint.x + 2 * (currentPoint.x - prevPoint.x) / 3;
+                    const cp2y = currentPoint.y;
+                    
+                    ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, currentPoint.x, currentPoint.y);
+                }
+                
+                ctx.stroke();
+                
+                // Efecto de brillo en la línea
+                ctx.shadowColor = lineColor;
+                ctx.shadowBlur = 15;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+            
+            // Actualizar tiempo
+            time += 0.016; // Aproximadamente 60 FPS
+            
+            // Actualizar información
+            updateECGInfo();
+            
+            // Solicitar siguiente frame
+            requestAnimationFrame(drawECG);
+        }
+
+        // Actualizar información del ECG
+        function updateECGInfo() {
+            const status = getCurrentStatus();
+            let statusText = 'Normal';
+            if (status === 'critico') statusText = 'CRÍTICO';
+            else if (status === 'advertencia') statusText = 'Advertencia';
+            
+            ecgInfo.textContent = `BPM: ${vitals.pulso} | Estado: ${statusText} | Velocidad: ${(25 * dpr).toFixed(0)}mm/s`;
+        }
+
+        function getCurrentStatus() {
+            const presionParts = vitals.presion.split('/');
+            const sistolica = parseInt(presionParts[0]) || 0;
+            const diastolica = parseInt(presionParts[1]) || 0;
+            
+            if (sistolica > 180 || diastolica > 120 || sistolica < 80 || diastolica < 50) return 'critico';
+            if (vitals.pulso > 150 || vitals.pulso < 40) return 'critico';
+            if (vitals.temperatura > 39 || vitals.temperatura < 35) return 'critico';
+            if (vitals.saturacion < 90) return 'critico';
+            if (vitals.frecuenciaResp > 30 || vitals.frecuenciaResp < 8) return 'critico';
+            if (vitals.glucosa > 250 || vitals.glucosa < 50) return 'critico';
+            
+            if (sistolica > 140 || sistolica < 90 || diastolica > 90 || diastolica < 60) return 'advertencia';
+            if (vitals.pulso > 100 || vitals.pulso < 60) return 'advertencia';
+            if (vitals.temperatura > 37.5 || vitals.temperatura < 36) return 'advertencia';
+            if (vitals.saturacion < 95) return 'advertencia';
+            if (vitals.frecuenciaResp > 20 || vitals.frecuenciaResp < 12) return 'advertencia';
+            if (vitals.glucosa > 140 || vitals.glucosa < 70) return 'advertencia';
+            
+            return 'estable';
+        }
+
+        function updateDisplay() {
+            document.getElementById('statPresion').textContent = vitals.presion;
+            document.getElementById('statPulso').textContent = vitals.pulso + ' bpm';
+            document.getElementById('statTemp').textContent = vitals.temperatura + '°C';
+            document.getElementById('statSpo2').textContent = vitals.saturacion + '%';
+            document.getElementById('statResp').textContent = vitals.frecuenciaResp + ' rpm';
+            document.getElementById('statGlucosa').textContent = vitals.glucosa + ' mg/dL';
+            
+            // Actualizar órganos
+            document.getElementById('heartLabel').textContent = vitals.pulso + ' bpm';
+            document.getElementById('lungLabel').textContent = vitals.frecuenciaResp + ' rpm';
+            
+            animateHeart();
+        }
+
+        // Animar corazón
+        let heartBeatInterval;
+        function animateHeart() {
+            clearInterval(heartBeatInterval);
+            const interval = (60 / vitals.pulso) * 1000;
+            heartBeatInterval = setInterval(() => {
+                heartMonitor.classList.add('beating');
+                setTimeout(() => heartMonitor.classList.remove('beating'), 200);
+            }, interval);
+        }
+
+        // Animar pulmón
+        let breathPhase = 0;
+        function animateLung() {
+            breathPhase += 0.05;
+            const scale = 1 + Math.sin(breathPhase) * 0.15;
+            const opacity = 0.6 + Math.sin(breathPhase) * 0.4;
+            lungMonitor.style.transform = `scale(${scale})`;
+            lungMonitor.style.opacity = opacity;
+            requestAnimationFrame(animateLung);
+        }
+
+        function checkVitals() {
+            const status = getCurrentStatus();
+            
+            alertBox.className = 'alert alert-' + status;
+            
+            if (status === 'estable') {
+                alertTitle.textContent = '✓ Estado: Estable';
+                alertMessage.textContent = 'Todos los signos vitales en rango normal';
+            } else if (status === 'advertencia') {
+                alertTitle.textContent = '⚠ Estado: Advertencia';
+                alertMessage.textContent = 'Algunos valores fuera del rango normal';
+            } else {
+                alertTitle.textContent = '⚠ Estado: CRÍTICO';
+                alertMessage.textContent = 'Atención inmediata requerida';
+            }
+        }
+
+        // Inicializar
+        updateDisplay();
+        checkVitals();
+        drawECG();
+        animateLung();
+
+        // Manejar redimensionamiento
+        window.addEventListener('resize', () => {
+            canvas.width = canvas.offsetWidth * dpr;
+            canvas.height = canvas.offsetHeight * dpr;
+            ctx.scale(dpr, dpr);
+            points = []; // Reiniciar puntos al redimensionar
+        });
+
+        console.log('📊 Monitor iniciado correctamente');
+        console.log('💡 ECG mejorado: Onda P, complejo QRS y onda T realistas');
+        console.log('💡 TIP: Usa "Volver al Formulario" para cambiar los datos');
+    </script>
+</body>
+</html>

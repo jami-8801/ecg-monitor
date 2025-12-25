@@ -1,0 +1,470 @@
+<!-- formulario.html (MODIFICADO - se han eliminado los órganos) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Paciente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(0, 255, 65, 0.5); }
+            50% { text-shadow: 0 0 30px rgba(0, 255, 65, 0.8); }
+        }
+
+        h1 .icon {
+            width: 32px;
+            height: 32px;
+            color: #00ff41;
+            filter: drop-shadow(0 0 8px #00ff41);
+            animation: iconPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .panel {
+            background: linear-gradient(145deg, #1f2937 0%, #111827 100%);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: panelSlideIn 0.6s ease;
+        }
+
+        @keyframes panelSlideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel:hover {
+            box-shadow: 0 15px 50px rgba(0, 255, 65, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        h2 {
+            color: #fff;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, #00ff41, transparent);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            animation: slideInLeft 0.5s ease;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .form-group label {
+            display: block;
+            color: #d1d5db;
+            font-size: 0.875rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            background: linear-gradient(145deg, #374151 0%, #1f2937 100%);
+            color: #fff;
+            border: 2px solid #4b5563;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group input:hover {
+            border-color: #6b7280;
+            background: linear-gradient(145deg, #3f4654 0%, #252f3f 100%);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00ff41;
+            box-shadow: 0 0 0 4px rgba(0, 255, 65, 0.2),
+                        inset 0 2px 4px rgba(0, 0, 0, 0.3);
+            transform: scale(1.02);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #00ff41 0%, #00cc33 100%);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(0, 255, 65, 0.4);
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #00cc33 0%, #00ff41 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(0, 255, 65, 0.6);
+        }
+
+        .btn-submit.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            animation: successPulse 0.5s ease;
+        }
+
+        .btn-monitor {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-monitor:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(59, 130, 246, 0.6);
+        }
+
+        .btn-icon {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .btn:hover .btn-icon {
+            transform: scale(1.1);
+        }
+
+        @keyframes successPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #fff;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideInRight 0.5s ease, fadeOut 0.5s ease 2.5s forwards;
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.5);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateX(400px);
+            }
+        }
+
+        .notification-icon {
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .notification.error .notification-icon {
+            color: #ef4444;
+        }
+
+        .notification:not(.error) .notification-icon {
+            color: #10b981;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.5rem; }
+            .panel { padding: 20px; }
+            .button-group { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <polyline points="17 11 19 13 23 9"></polyline>
+                </svg>
+                Datos del Paciente
+            </h1>
+        </header>
+
+        <div class="panel">
+            <h2>Signos Vitales</h2>
+            
+            <div class="form-group">
+                <label>Presión Arterial (mmHg)</label>
+                <input type="text" id="presion" value="120/80" placeholder="120/80">
+            </div>
+            
+            <div class="form-group">
+                <label>Pulso (bpm)</label>
+                <input type="number" id="pulso" value="75" min="40" max="200">
+            </div>
+            
+            <div class="form-group">
+                <label>Temperatura (°C)</label>
+                <input type="number" id="temperatura" value="36.5" step="0.1" min="35" max="42">
+            </div>
+            
+            <div class="form-group">
+                <label>Saturación O₂ (%)</label>
+                <input type="number" id="saturacion" value="98" min="70" max="100">
+            </div>
+            
+            <div class="form-group">
+                <label>Frecuencia Respiratoria (rpm)</label>
+                <input type="number" id="frecuenciaResp" value="16" min="8" max="40">
+            </div>
+            
+            <div class="form-group">
+                <label>Glucosa (mg/dL)</label>
+                <input type="number" id="glucosa" value="95" min="50" max="400">
+            </div>
+            
+            <div class="form-group">
+                <label>Peso (kg)</label>
+                <input type="number" id="peso" value="70" min="20" max="300">
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-submit" id="btnSubmit">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 2L11 13"></path>
+                        <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                    </svg>
+                    Guardar Datos
+                </button>
+
+                <button class="btn btn-monitor" id="btnMonitor">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                    Ver Monitor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const vitals = {
+            presion: '120/80',
+            pulso: 75,
+            temperatura: 36.5,
+            saturacion: 98,
+            frecuenciaResp: 16,
+            glucosa: 95,
+            peso: 70
+        };
+
+        const inputs = {
+            presion: document.getElementById('presion'),
+            pulso: document.getElementById('pulso'),
+            temperatura: document.getElementById('temperatura'),
+            saturacion: document.getElementById('saturacion'),
+            frecuenciaResp: document.getElementById('frecuenciaResp'),
+            glucosa: document.getElementById('glucosa'),
+            peso: document.getElementById('peso')
+        };
+
+        const btnSubmit = document.getElementById('btnSubmit');
+        const btnMonitor = document.getElementById('btnMonitor');
+
+        // Event listeners
+        Object.keys(inputs).forEach(key => {
+            inputs[key].addEventListener('input', (e) => {
+                vitals[key] = key === 'temperatura' ? parseFloat(e.target.value) : e.target.value;
+            });
+        });
+
+        // Botón Guardar Datos
+        btnSubmit.addEventListener('click', () => {
+            const presionParts = vitals.presion.split('/');
+            if (presionParts.length !== 2 || !presionParts[0] || !presionParts[1]) {
+                showNotification('❌ Error: Formato de presión inválido (use: 120/80)', 'error');
+                return;
+            }
+
+            const datosCompletos = {
+                presion: vitals.presion,
+                pulso: parseInt(vitals.pulso),
+                temperatura: parseFloat(vitals.temperatura),
+                saturacion: parseInt(vitals.saturacion),
+                frecuenciaResp: parseInt(vitals.frecuenciaResp),
+                glucosa: parseInt(vitals.glucosa),
+                peso: parseInt(vitals.peso),
+                timestamp: new Date().toISOString()
+            };
+
+            console.log('✅ Datos guardados:', datosCompletos);
+            localStorage.setItem('vitalsData', JSON.stringify(datosCompletos));
+
+            btnSubmit.classList.add('success');
+            setTimeout(() => {
+                btnSubmit.classList.remove('success');
+            }, 500);
+
+            showNotification('✓ Datos guardados correctamente', 'success');
+        });
+
+        // Botón Ver Monitor
+        btnMonitor.addEventListener('click', () => {
+            const datosCompletos = {
+                presion: vitals.presion,
+                pulso: parseInt(vitals.pulso),
+                temperatura: parseFloat(vitals.temperatura),
+                saturacion: parseInt(vitals.saturacion),
+                frecuenciaResp: parseInt(vitals.frecuenciaResp),
+                glucosa: parseInt(vitals.glucosa),
+                peso: parseInt(vitals.peso),
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('vitalsData', JSON.stringify(datosCompletos));
+            console.log('🔄 Navegando al monitor con datos:', datosCompletos);
+            
+            window.location.href = 'monitor.html';
+        });
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="notification-icon">${type === 'success' ? '✓' : '✗'}</div>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Mensaje de ayuda en consola
+        console.log('📝 INSTRUCCIONES:');
+        console.log('1. Guarda este archivo como: formulario.html');
+        console.log('2. Guarda el monitor como: monitor.html');
+        console.log('3. Colócalos en la misma carpeta');
+        console.log('4. Haz clic en "Ver Monitor" para navegar');
+    </script>
+</body>
+</html>
